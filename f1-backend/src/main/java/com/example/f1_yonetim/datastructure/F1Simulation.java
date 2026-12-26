@@ -12,6 +12,8 @@ public class F1Simulation {
         runQueueScenario();
         System.out.println();
         runStackScenario();
+        System.out.println();
+        runSystemScenario();
     }
 
     static void runListScenario() {
@@ -91,6 +93,85 @@ public class F1Simulation {
 
         System.out.println("\n--- Kalan Yigin (" + yigin.size() + " kayit) ---");
         yigin.printStack();
+    }
+
+    static void runSystemScenario() {
+        // 1. Takimlar ve 10 pilot (bu sirayla)
+        Team ferrari = takim("Ferrari");
+        Team redBull = takim("Red Bull Racing");
+        Team williams = takim("Williams");
+
+        F1System sistem = new F1System(ferrari, redBull, williams);
+
+        sistem.addDriver(sozlesmeliPilot("LEC", "Charles Leclerc", 90, ferrari, 3));
+        sistem.addDriver(sozlesmeliPilot("HAM", "Lewis Hamilton", 92, ferrari, 2));
+        sistem.addDriver(sozlesmeliPilot("VER", "Max Verstappen", 96, redBull, 4));
+        sistem.addDriver(sozlesmeliPilot("HAD", "Isack Hadjar", 78, redBull, 2));
+        sistem.addDriver(sozlesmeliPilot("SAI", "Carlos Sainz", 88, williams, 2));
+        sistem.addDriver(sozlesmeliPilot("ALB", "Alexander Albon", 84, williams, 2));
+        sistem.addDriver(serbestPilot("VET", "Sebastian Vettel", 89));
+        sistem.addDriver(serbestPilot("TSU", "Yuki Tsunoda", 82));
+        sistem.addDriver(serbestPilot("ROS", "Nico Rosberg", 88));
+        sistem.addDriver(serbestPilot("RIC", "Daniel Ricciardo", 81));
+
+        // 2. 5 transfer istegi
+        long simdi = System.currentTimeMillis();
+        sistem.addTransferRequest(new TransferRequest("VET", "Red Bull Racing", simdi));
+        sistem.addTransferRequest(new TransferRequest("TSU", "Red Bull Racing", simdi + 1000));
+        sistem.addTransferRequest(new TransferRequest("ROS", "Williams", simdi + 2000));
+        sistem.addTransferRequest(new TransferRequest("LEC", "Ferrari", simdi + 3000));
+        sistem.addTransferRequest(new TransferRequest("RIC", "Ferrari", simdi + 4000));
+
+        // 3. 2 ayrilik: once HAD, sonra ALB
+        System.out.println("--- Ayrilmalar ---");
+        System.out.println(sistem.releaseDriver("HAD", simdi + 5000));
+        System.out.println(sistem.releaseDriver("ALB", simdi + 6000));
+
+        // 4. 4 istegi isle
+        System.out.println("\n--- Islenen 4 Istek ---");
+        for (int i = 0; i < 4; i++) {
+            System.out.println(sistem.processTransferRequest());
+        }
+
+        // 5. Sistem durumu ve ratinge gore sirali pilotlar
+        System.out.println("\n--- Sistem Durumu ---");
+        sistem.printSystemState();
+
+        System.out.println("\n--- Ratinge Gore Sirali Pilotlar ---");
+        sistem.printDriversByRating();
+
+        // 6. Ek: undo sonrasi ROS'u ayir, tekrar undo
+        System.out.println("\n--- Undo Denemesi 1 ---");
+        System.out.println(sistem.undoLastRelease()); // tepe ALB; Williams dolu -> geri alinmaz
+
+        System.out.println("\n--- ROS Ayrilir ---");
+        System.out.println(sistem.releaseDriver("ROS", simdi + 7000));
+
+        System.out.println("\n--- Undo Denemesi 2 ---");
+        System.out.println(sistem.undoLastRelease()); // tepe ROS; Williams'ta koltuk var -> geri doner
+
+        System.out.println("\n--- Son Ayrilma Yigini ---");
+        sistem.printReleaseStack();
+    }
+
+    private static Team takim(String ad) {
+        Team t = new Team();
+        t.setName(ad);
+        return t;
+    }
+
+    // Takima bagli pilot (iki yon de kurulur: pilot->takim, takim->pilotlar)
+    private static Driver sozlesmeliPilot(String id, String name, int rating, Team takim, int yil) {
+        Driver d = new Driver(id, name, rating, 0.0);
+        d.setTeam(takim);
+        d.setContractYears(yil);
+        takim.getDrivers().add(d);
+        return d;
+    }
+
+    // Takimsiz (Free Agent) pilot
+    private static Driver serbestPilot(String id, String name, int rating) {
+        return new Driver(id, name, rating, 0.0);
     }
 
     // Kucuk yardimci: takimi ve sozlesmesi olan test pilotu olusturur
