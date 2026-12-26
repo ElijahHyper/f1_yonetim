@@ -10,6 +10,8 @@ public class F1Simulation {
         runListScenario();
         System.out.println();
         runQueueScenario();
+        System.out.println();
+        runStackScenario();
     }
 
     static void runListScenario() {
@@ -61,6 +63,34 @@ public class F1Simulation {
 
         System.out.println("\n--- Kalan Kuyruk (" + kuyruk.size() + " istek) ---");
         kuyruk.printQueue();
+    }
+
+    static void runStackScenario() {
+        ReleaseStack yigin = new ReleaseStack();
+        long simdi = System.currentTimeMillis();
+
+        // 5 ayrilma kaydi, aralari birer saniye
+        yigin.push(new ReleaseRecord("STR", "Aston Martin", simdi));
+        yigin.push(new ReleaseRecord("GAS", "Alpine", simdi + 1000));
+        yigin.push(new ReleaseRecord("LAW", "Racing Bulls", simdi + 2000));
+        yigin.push(new ReleaseRecord("OCO", "Haas F1 Team", simdi + 3000));
+        yigin.push(new ReleaseRecord("PER", "Cadillac F1 Team", simdi + 4000));
+
+        System.out.println("--- Ayrilma Yigini (" + yigin.size() + " kayit) ---");
+        yigin.printStack();
+
+        // peek: cikarmadan tepeye bakar -> "geri alinacak son kisi"
+        ReleaseRecord tepe = yigin.peek();
+        System.out.println("\nTepe (son ayrilan): " + (tepe != null ? tepe : "yok"));
+
+        // son 2 kaydi geri al (LIFO)
+        System.out.println("\n--- Geri Alinan 2 Kayit ---");
+        for (int i = 0; i < 2; i++) {
+            System.out.println("Geri alindi: " + yigin.pop());
+        }
+
+        System.out.println("\n--- Kalan Yigin (" + yigin.size() + " kayit) ---");
+        yigin.printStack();
     }
 
     // Kucuk yardimci: takimi ve sozlesmesi olan test pilotu olusturur
