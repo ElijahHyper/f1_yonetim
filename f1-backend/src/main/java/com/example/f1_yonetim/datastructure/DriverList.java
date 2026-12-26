@@ -80,6 +80,11 @@ public class DriverList {
         return size;
     }
 
+    // Ilk dugumu dondurur (sadece ayni paket, siralama icin)
+    DriverNode getHead() {
+        return head;
+    }
+
     // Listeyi sira numarasiyla yazdirir
     public void printList() {
         if (head == null) {
