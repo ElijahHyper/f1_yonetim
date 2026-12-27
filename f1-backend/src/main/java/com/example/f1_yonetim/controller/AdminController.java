@@ -1,5 +1,6 @@
 package com.example.f1_yonetim.controller;
 
+import com.example.f1_yonetim.datastructure.ReleaseRecord;
 import com.example.f1_yonetim.datastructure.TransferRequest;
 import com.example.f1_yonetim.model.Driver;
 import com.example.f1_yonetim.model.Team;
@@ -39,7 +40,9 @@ public class AdminController {
                 "- POST /admin/domenicali/add-driver\n" +
                 "- DELETE /admin/domenicali/delete-driver/{driverId}\n" +
                 "- GET /admin/domenicali/transfer-queue\n" +
-                "- POST /admin/domenicali/process-transfer";
+                "- POST /admin/domenicali/process-transfer\n" +
+                "- GET /admin/domenicali/release-stack\n" +
+                "- POST /admin/domenicali/undo-release";
     }
 
     // 📋 Bekleyen transfer tekliflerini sirayla listeler
@@ -52,6 +55,18 @@ public class AdminController {
     @PostMapping("/process-transfer")
     public String processTransfer() {
         return transferOfficeService.processNextOffer();
+    }
+
+    // 🗂️ Kovma kayitlarini (yigin) tepeden asagi listeler
+    @GetMapping("/release-stack")
+    public ReleaseRecord[] getReleaseStack() {
+        return transferOfficeService.getReleaseRecords();
+    }
+
+    // ↩️ Son kovmayi geri alir
+    @PostMapping("/undo-release")
+    public String undoRelease() {
+        return transferOfficeService.undoLastRelease();
     }
 
     // 🔒 YENİ PATRON ATAMA (Ad + Şifre ile)

@@ -39,6 +39,6 @@ public class TeamPrincipalController {
 
     @PostMapping("/fire-driver/{driverId}")
     public String fireDriver(@PathVariable Long teamId, @PathVariable String driverId) {
-        return principalService.fireDriver(teamId, driverId);
+        return transferOfficeService.fireDriver(teamId, driverId);
     }
 }

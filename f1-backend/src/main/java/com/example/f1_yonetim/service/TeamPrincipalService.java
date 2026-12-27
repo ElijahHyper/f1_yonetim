@@ -1,5 +1,6 @@
 package com.example.f1_yonetim.service;
 
+import com.example.f1_yonetim.datastructure.ReleaseRecord;
 import com.example.f1_yonetim.model.CarPart;
 import com.example.f1_yonetim.model.Driver;
 import com.example.f1_yonetim.model.PartType;
@@ -31,8 +32,9 @@ public class TeamPrincipalService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Takım bulunamadı!"));
     }
 
+    // Pilotu kovar, geri alinabilmesi icin ReleaseRecord dondurur
     @Transactional
-    public String fireDriver(Long teamId, String driverId) {
+    public ReleaseRecord fireDriver(Long teamId, String driverId) {
         Team team = teamRepository.findById(teamId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Takım bulunamadı!"));
 
@@ -54,6 +56,9 @@ public class TeamPrincipalService {
             );
         }
 
+        // Kaydi pilotun takimi silinmeden once olustur (maas ve sozlesme hala uzerinde)
+        ReleaseRecord record = new ReleaseRecord(driver, team, severancePay, System.currentTimeMillis());
+
         team.setBudget(team.getBudget() - severancePay);
         team.getDrivers().remove(driver);
         driver.setTeam(null);
@@ -61,9 +66,48 @@ public class TeamPrincipalService {
         teamRepository.save(team);
         driverRepository.save(driver);
 
-        return "PATRON KARARI (" + team.getTeamPrincipal() + "): " + driver.getName() +
-                " ile sözleşme tek taraflı feshedildi! $" + String.format("%,.0f", severancePay) +
-                " fesih tazminatı ödendi. Güncel Takım Bütçesi: $" + String.format("%,.0f", team.getBudget());
+        return record;
+    }
+
+    // Son kovmayi geri alir: pilotu eski maasi ve sozlesmesiyle takimina dondurur, tazminati iade eder
+    @Transactional
+    public String undoRelease(ReleaseRecord record) {
+        Driver driver = driverRepository.findById(record.getDriverId().toUpperCase())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Pilot bulunamadı! (" + record.getDriverId() + ")"));
+
+        Team team;
+        if (record.getTeamId() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Takım bulunamadı!");
+        }
+        team = teamRepository.findById(record.getTeamId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Takım bulunamadı!"));
+
+        if (driver.getTeam() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    driver.getName() + " şu an başka bir takımda oynuyor!");
+        }
+
+        if (team.getDrivers().size() >= 2) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    team.getName() + " takımında boş koltuk yok!");
+        }
+
+        // Tazminati iade et, 215M tavanini asma
+        double yeniButce = Math.min(215000000.0, team.getBudget() + record.getSeverancePay());
+        team.setBudget(yeniButce);
+
+        // Pilotu eski maasi ve sozlesmesiyle takima geri koy (iki yon birlikte)
+        driver.setTeam(team);
+        team.getDrivers().add(driver);
+        driver.setSalary(record.getSalary());
+        driver.setContractYears(record.getContractYears());
+
+        teamRepository.save(team);
+        driverRepository.save(driver);
+
+        return driver.getName() + " " + team.getName() + " takımına geri döndü! $" +
+                String.format("%,.0f", record.getSeverancePay()) + " tazminat iade edildi.";
     }
 
     public CarPart upgradePart(Long teamId, PartType partType) {

@@ -47,6 +47,18 @@ public class ReleaseStack {
         return top.record;
     }
 
+    // Yigindaki kayitlari tepeden asagi diziye aktarir
+    public ReleaseRecord[] toArray() {
+        ReleaseRecord[] dizi = new ReleaseRecord[size];
+        Node simdiki = top;
+        int i = 0;
+        while (simdiki != null) {
+            dizi[i++] = simdiki.record;
+            simdiki = simdiki.next;
+        }
+        return dizi;
+    }
+
     public int size() {
         return size;
     }
