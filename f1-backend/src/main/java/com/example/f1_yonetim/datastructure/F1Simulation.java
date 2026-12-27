@@ -3,7 +3,7 @@ package com.example.f1_yonetim.datastructure;
 import com.example.f1_yonetim.model.Driver;
 import com.example.f1_yonetim.model.Team;
 
-// Veri yapilarini Spring olmadan denemek icin giris noktasi
+// Veri yapilarini proje başlangıç
 public class F1Simulation {
 
     public static void main(String[] args) {
@@ -43,7 +43,7 @@ public class F1Simulation {
         TransferQueue kuyruk = new TransferQueue();
         long simdi = System.currentTimeMillis();
 
-        // 8 istek, aralari birer saniye
+        // 8 istek araları birer saniye
         kuyruk.enqueue(new TransferRequest("VET", "Ferrari", simdi));
         kuyruk.enqueue(new TransferRequest("TSU", "Red Bull Racing", simdi + 1000));
         kuyruk.enqueue(new TransferRequest("RIC", "Audi", simdi + 2000));
@@ -56,7 +56,7 @@ public class F1Simulation {
         System.out.println("--- Transfer Kuyrugu (" + kuyruk.size() + " istek) ---");
         kuyruk.printQueue();
 
-        // ilk 3 istegi isle (FIFO)
+        // ilk 3 isteği işler
         System.out.println("\n--- Islenen 3 Istek ---");
         for (int i = 0; i < 3; i++) {
             TransferRequest istek = kuyruk.dequeue();
@@ -71,7 +71,7 @@ public class F1Simulation {
         ReleaseStack yigin = new ReleaseStack();
         long simdi = System.currentTimeMillis();
 
-        // 5 ayrilma kaydi, aralari birer saniye
+        // 5 ayrılma kaydı aralari birer saniye
         yigin.push(new ReleaseRecord("STR", "Aston Martin", simdi));
         yigin.push(new ReleaseRecord("GAS", "Alpine", simdi + 1000));
         yigin.push(new ReleaseRecord("LAW", "Racing Bulls", simdi + 2000));
@@ -81,11 +81,11 @@ public class F1Simulation {
         System.out.println("--- Ayrilma Yigini (" + yigin.size() + " kayit) ---");
         yigin.printStack();
 
-        // peek: cikarmadan tepeye bakar -> "geri alinacak son kisi"
+        // çıkarmadan tepeye bakar -> geri alinacak son kişi
         ReleaseRecord tepe = yigin.peek();
         System.out.println("\nTepe (son ayrilan): " + (tepe != null ? tepe : "yok"));
 
-        // son 2 kaydi geri al (LIFO)
+        // son 2 kaydı geri alır
         System.out.println("\n--- Geri Alinan 2 Kayit ---");
         for (int i = 0; i < 2; i++) {
             System.out.println("Geri alindi: " + yigin.pop());
@@ -96,7 +96,7 @@ public class F1Simulation {
     }
 
     static void runSystemScenario() {
-        // 1. Takimlar ve 10 pilot (bu sirayla)
+        // test başlangıç
         Team ferrari = takim("Ferrari");
         Team redBull = takim("Red Bull Racing");
         Team williams = takim("Williams");
@@ -114,7 +114,7 @@ public class F1Simulation {
         sistem.addDriver(serbestPilot("ROS", "Nico Rosberg", 88));
         sistem.addDriver(serbestPilot("RIC", "Daniel Ricciardo", 81));
 
-        // 2. 5 transfer istegi
+        // 5 transfer isteği
         long simdi = System.currentTimeMillis();
         sistem.addTransferRequest(new TransferRequest("VET", "Red Bull Racing", simdi));
         sistem.addTransferRequest(new TransferRequest("TSU", "Red Bull Racing", simdi + 1000));
@@ -122,25 +122,25 @@ public class F1Simulation {
         sistem.addTransferRequest(new TransferRequest("LEC", "Ferrari", simdi + 3000));
         sistem.addTransferRequest(new TransferRequest("RIC", "Ferrari", simdi + 4000));
 
-        // 3. 2 ayrilik: once HAD, sonra ALB
+        // 2 ayrılık: önce HAD, sonra ALB
         System.out.println("--- Ayrilmalar ---");
         System.out.println(sistem.releaseDriver("HAD", simdi + 5000));
         System.out.println(sistem.releaseDriver("ALB", simdi + 6000));
 
-        // 4. 4 istegi isle
+        // 4 isteği isle
         System.out.println("\n--- Islenen 4 Istek ---");
         for (int i = 0; i < 4; i++) {
             System.out.println(sistem.processTransferRequest());
         }
 
-        // 5. Sistem durumu ve ratinge gore sirali pilotlar
+        // Sistem durumu ve ratinge göre sıralama
         System.out.println("\n--- Sistem Durumu ---");
         sistem.printSystemState();
 
         System.out.println("\n--- Ratinge Gore Sirali Pilotlar ---");
         sistem.printDriversByRating();
 
-        // 6. Ek: undo sonrasi ROS'u ayir, tekrar undo
+        // undo sonrası ROS'u ayırma ve tekrar undo
         System.out.println("\n--- Undo Denemesi 1 ---");
         System.out.println(sistem.undoLastRelease()); // tepe ALB; Williams dolu -> geri alinmaz
 
@@ -160,7 +160,7 @@ public class F1Simulation {
         return t;
     }
 
-    // Takima bagli pilot (iki yon de kurulur: pilot->takim, takim->pilotlar)
+    // Takıma bağlı pilot
     private static Driver sozlesmeliPilot(String id, String name, int rating, Team takim, int yil) {
         Driver d = new Driver(id, name, rating, 0.0);
         d.setTeam(takim);
@@ -169,12 +169,12 @@ public class F1Simulation {
         return d;
     }
 
-    // Takimsiz (Free Agent) pilot
+    // Takımsız pilot
     private static Driver serbestPilot(String id, String name, int rating) {
         return new Driver(id, name, rating, 0.0);
     }
 
-    // Kucuk yardimci: takimi ve sozlesmesi olan test pilotu olusturur
+    // Takımı ve sözleşmesi olan test pilotu olusturur
     private static Driver pilot(String id, String name, int rating, String takimAdi, int yil) {
         Team takim = new Team();
         takim.setName(takimAdi);

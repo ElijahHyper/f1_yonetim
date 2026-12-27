@@ -6,18 +6,17 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
-// Transfer pazarina gelen tek bir teklif
+// Transfer pazarına gelen teklif
 public class TransferRequest {
 
     private static final DateTimeFormatter FMT =
             DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneId.systemDefault());
 
-    private final String driverId;    // istenen pilot kodu
-    private final String teamName;    // teklif veren takim
-    private final long requestTime;   // istek zamani (milisaniye)
-    private final OfferRequest offer; // teklifin tam detayi (istege bagli, null olabilir)
+    private final String driverId;    // istenen pilotun kodu
+    private final String teamName;    // teklif veren takım
+    private final long requestTime;   // istek zamanı
+    private final OfferRequest offer; // teklifin tam detayı
 
-    // Eski kullanim: teklif detayi olmadan
     public TransferRequest(String driverId, String teamName, long requestTime) {
         this(driverId, teamName, requestTime, null);
     }
@@ -34,7 +33,6 @@ public class TransferRequest {
     public long getRequestTime() { return requestTime; }
     public OfferRequest getOffer() { return offer; }
 
-    // "[saat] VET -> Ferrari" bicimi
     @Override
     public String toString() {
         String saat = FMT.format(Instant.ofEpochMilli(requestTime));

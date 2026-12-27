@@ -1,9 +1,8 @@
 package com.example.f1_yonetim.datastructure;
 
-// Bagli liste tabanli kuyruk (FIFO: ilk giren ilk cikar)
+// Bağlı liste tabanli queue
 public class TransferQueue {
 
-    // Kuyruk dugumu (disaridan gorunmez)
     private static class Node {
         TransferRequest request;
         Node next;
@@ -14,27 +13,27 @@ public class TransferQueue {
         }
     }
 
-    private Node front; // ilk gelen istek (cikis buradan)
-    private Node rear;  // son gelen istek (ekleme buraya)
+    private Node front; // ilk gelen istek
+    private Node rear;  // son gelen istek
     private int size;
 
-    // Kuyrugun sonuna ekler
+    // Kuyruğun sonuna ekler
     public void enqueue(TransferRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("Istek bos olamaz!");
         }
         Node yeni = new Node(request);
-        if (rear == null) {           // kuyruk bos
+        if (rear == null) {           // kuyruk boş
             front = yeni;
             rear = yeni;
         } else {
-            rear.next = yeni;         // eski son yeniye baglanir
-            rear = yeni;              // rear artik yeni dugum
+            rear.next = yeni;         // eski rear yeniye bağlanır
+            rear = yeni;              // rear artık yeni düğüm
         }
         size++;
     }
 
-    // Kuyrugun basindakini cikarir, bos ise null
+    // Kuyruğun başındakini çıkarır
     public TransferRequest dequeue() {
         if (front == null) {
             return null;
@@ -42,13 +41,13 @@ public class TransferQueue {
         TransferRequest istek = front.request;
         front = front.next;           // front bir ileri kayar
         if (front == null) {
-            rear = null;              // son eleman da cikti, kuyruk bosaldi
+            rear = null;
         }
         size--;
         return istek;
     }
 
-    // Cikarmadan bastaki istege bakar, bos ise null
+    // Çıkarmadan baştaki isteğe bakar
     public TransferRequest peek() {
         if (front == null) {
             return null;
@@ -56,7 +55,7 @@ public class TransferQueue {
         return front.request;
     }
 
-    // Kuyruktaki istekleri sirayla diziye aktarir
+    // Kuyruktaki istekleri sırayla diziye aktarır
     public TransferRequest[] toArray() {
         TransferRequest[] dizi = new TransferRequest[size];
         Node simdiki = front;
@@ -72,7 +71,7 @@ public class TransferQueue {
         return size;
     }
 
-    // Kuyruktaki istekleri sirayla yazdirir
+    // Kuyruktaki istekleri sırayla yazdırır
     public void printQueue() {
         if (front == null) {
             System.out.println("Kuyruk bos!");
