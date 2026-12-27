@@ -5,6 +5,7 @@ import com.example.f1_yonetim.model.CarPart;
 import com.example.f1_yonetim.model.PartType;
 import com.example.f1_yonetim.model.Team;
 import com.example.f1_yonetim.service.TeamPrincipalService;
+import com.example.f1_yonetim.service.TransferOfficeService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -12,9 +13,12 @@ import org.springframework.web.bind.annotation.*;
 public class TeamPrincipalController {
 
     private final TeamPrincipalService principalService;
+    private final TransferOfficeService transferOfficeService;
 
-    public TeamPrincipalController(TeamPrincipalService principalService) {
+    public TeamPrincipalController(TeamPrincipalService principalService,
+                                   TransferOfficeService transferOfficeService) {
         this.principalService = principalService;
+        this.transferOfficeService = transferOfficeService;
     }
 
     @GetMapping("/dashboard")
@@ -29,11 +33,12 @@ public class TeamPrincipalController {
 
     @PostMapping("/make-offer")
     public String makeOffer(@PathVariable Long teamId, @RequestBody OfferRequest offer) {
-        return principalService.makeOffer(teamId, offer);
+        offer.setTeamId(teamId);
+        return transferOfficeService.submitOffer(offer);
     }
 
     @PostMapping("/fire-driver/{driverId}")
     public String fireDriver(@PathVariable Long teamId, @PathVariable String driverId) {
-        return principalService.fireDriver(teamId, driverId);
+        return transferOfficeService.fireDriver(teamId, driverId);
     }
 }

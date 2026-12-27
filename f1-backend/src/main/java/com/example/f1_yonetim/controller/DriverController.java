@@ -1,5 +1,7 @@
 package com.example.f1_yonetim.controller;
 
+import com.example.f1_yonetim.datastructure.DriverList;
+import com.example.f1_yonetim.datastructure.DriverSorter;
 import com.example.f1_yonetim.model.Driver;
 import com.example.f1_yonetim.model.Team;
 import com.example.f1_yonetim.repository.DriverRepository;
@@ -8,8 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/drivers")
@@ -23,10 +23,13 @@ public class DriverController {
         this.teamRepository = teamRepository;
     }
 
-    // 📋 Tüm Pilot Havuzunu Getir (Transfer Pazarı için)
+    // 📋 Tüm Pilot Havuzunu Getir (Transfer Pazarı için, ratinge gore sirali)
     @GetMapping
-    public List<Driver> getAllDrivers() {
-        return driverRepository.findAll();
+    public Driver[] getAllDrivers() {
+        // Veritabanindan gelenleri kendi listemize al, Merge Sort ile sirala, dizi olarak don
+        DriverList liste = DriverList.of(driverRepository.findAll());
+        DriverList sirali = DriverSorter.sortByRating(liste);
+        return sirali.toArray();
     }
 
     // ➕ Yeni Sürücü Ekle

@@ -1,21 +1,21 @@
 package com.example.f1_yonetim.controller;
 
 import com.example.f1_yonetim.dto.OfferRequest;
-import com.example.f1_yonetim.service.ContractService;
+import com.example.f1_yonetim.service.TransferOfficeService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/offers")
 public class ContractController {
 
-    private final ContractService contractService;
+    private final TransferOfficeService transferOfficeService;
 
-    public ContractController(ContractService contractService) {
-        this.contractService = contractService;
+    public ContractController(TransferOfficeService transferOfficeService) {
+        this.transferOfficeService = transferOfficeService;
     }
 
     @PostMapping("/make-offer")
     public String makeOfferToDriver(@RequestBody OfferRequest offer) {
-        return contractService.makeOfferToDriver(offer);
+        return transferOfficeService.submitOffer(offer);
     }
 }

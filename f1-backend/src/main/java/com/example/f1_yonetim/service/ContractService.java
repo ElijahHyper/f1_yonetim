@@ -21,6 +21,19 @@ public class ContractService {
         this.teamRepository = teamRepository;
     }
 
+    // Teklifi hicbir veriyi degistirmeden kontrol eder, teklifi veren takimi dondurur
+    @Transactional(readOnly = true)
+    public Team validateOffer(OfferRequest offer) {
+        Team buyerTeam = teamRepository.findById(offer.getTeamId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Takım bulunamadı!"));
+
+        Driver driver = driverRepository.findById(offer.getDriverId().toUpperCase())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pilot bulunamadı!"));
+
+        checkOffer(buyerTeam, driver, offer); // kural ihlali varsa burada hata firlar
+        return buyerTeam;
+    }
+
     @Transactional
     public String makeOfferToDriver(OfferRequest offer) {
         Team buyerTeam = teamRepository.findById(offer.getTeamId())
@@ -29,6 +42,45 @@ public class ContractService {
         Driver driver = driverRepository.findById(offer.getDriverId().toUpperCase())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pilot bulunamadı!"));
 
+        // 1-6. kontroller ve tazminat hesabi burada yapilir
+        double buyoutFee = checkOffer(buyerTeam, driver, offer);
+
+        Team formerTeam = driver.getTeam();
+        int years = (offer.getContractYears() != null) ? offer.getContractYears() : 1;
+        double totalCost = offer.getOfferedSalary() + buyoutFee;
+
+        // 7. Bütçe Transferleri
+        buyerTeam.setBudget(buyerTeam.getBudget() - totalCost);
+        teamRepository.save(buyerTeam);
+
+        // Eski takıma tazminat ödemesi yapılıyor ($215M tavanı gözetilerek)
+        if (formerTeam != null) {
+            double updatedFormerBudget = Math.min(215000000.0, formerTeam.getBudget() + buyoutFee);
+            formerTeam.setBudget(updatedFormerBudget);
+            teamRepository.save(formerTeam);
+        }
+
+        // 8. Sözleşme İmzalanıyor ve Transfer Tamamlanıyor
+        // Pilotu eski takimin listesinden cikar, yeni takimin listesine ekle
+        if (formerTeam != null) {
+            formerTeam.getDrivers().remove(driver);
+        }
+        driver.setTeam(buyerTeam);
+        buyerTeam.getDrivers().add(driver);
+        driver.setSalary(offer.getOfferedSalary());
+        driver.setContractYears(years);
+        driverRepository.save(driver);
+
+        String successMsg = "ANLAŞMA SAĞLANDI! 🏎️ " + driver.getName() + ", " + buyerTeam.getName() +
+                " ile " + years + " yıllık sözleşme imzaladı!";
+        if (buyoutFee > 0) {
+            successMsg += " (" + formerTeam.getName() + " takımına $" + String.format("%,.0f", buyoutFee) + " tazminat ödendi.)";
+        }
+        return successMsg;
+    }
+
+    // 1-6. kontroller; hicbir veriyi degistirmez, eski takima odenecek tazminati dondurur
+    private double checkOffer(Team buyerTeam, Driver driver, OfferRequest offer) {
         // 1. Kendi takımında mı kontrolü
         if (driver.getTeam() != null && driver.getTeam().getId().equals(buyerTeam.getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Bu pilot zaten sizin takımınızda!");
@@ -79,28 +131,6 @@ public class ContractService {
             }
         }
 
-        // 7. Bütçe Transferleri
-        buyerTeam.setBudget(buyerTeam.getBudget() - totalCost);
-        teamRepository.save(buyerTeam);
-
-        // Eski takıma tazminat ödemesi yapılıyor ($215M tavanı gözetilerek)
-        if (formerTeam != null) {
-            double updatedFormerBudget = Math.min(215000000.0, formerTeam.getBudget() + buyoutFee);
-            formerTeam.setBudget(updatedFormerBudget);
-            teamRepository.save(formerTeam);
-        }
-
-        // 8. Sözleşme İmzalanıyor ve Transfer Tamamlanıyor
-        driver.setTeam(buyerTeam);
-        driver.setSalary(offer.getOfferedSalary());
-        driver.setContractYears(years);
-        driverRepository.save(driver);
-
-        String successMsg = "ANLAŞMA SAĞLANDI! 🏎️ " + driver.getName() + ", " + buyerTeam.getName() +
-                " ile " + years + " yıllık sözleşme imzaladı!";
-        if (buyoutFee > 0) {
-            successMsg += " (" + formerTeam.getName() + " takımına $" + String.format("%,.0f", buyoutFee) + " tazminat ödendi.)";
-        }
-        return successMsg;
+        return buyoutFee;
     }
 }
