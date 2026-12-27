@@ -183,9 +183,19 @@ export const api = {
                 teamId: teamId
             })
         });
-        const msg = await res.text();
-        if (!res.ok) throw new Error(msg || "Teklif gonderilirken hata olustu.");
-        return msg;
+        const text = await res.text();
+        if (!res.ok) {
+            // Backend JSON hata govdesi doner: { message: "..." } -> message alanini goster
+            let msg = text;
+            try {
+                const data = JSON.parse(text);
+                if (data && data.message) msg = data.message;
+            } catch (e) {
+                // JSON degilse duz metni kullan
+            }
+            throw new Error(msg || "Teklif gonderilirken hata olustu.");
+        }
+        return text;
     },
 
     // Pilotlar
@@ -195,5 +205,40 @@ export const api = {
         });
         if (!res.ok) throw new Error("Pilot havuzu cekilemedi.");
         return res.json();
+    },
+
+    // Transfer Ofisi (Admin)
+    getTransferQueue: async () => {
+        const res = await fetch(`${API_BASE}/admin/domenicali/transfer-queue`, {
+            headers: getAuthHeaders()
+        });
+        if (!res.ok) throw new Error("Transfer kuyrugu cekilemedi.");
+        return res.json();
+    },
+
+    processTransfer: async () => {
+        const res = await fetch(`${API_BASE}/admin/domenicali/process-transfer`, {
+            method: 'POST',
+            headers: getAuthHeaders()
+        });
+        if (!res.ok) throw new Error("Siradaki teklif islenemedi.");
+        return res.text();
+    },
+
+    getReleaseStack: async () => {
+        const res = await fetch(`${API_BASE}/admin/domenicali/release-stack`, {
+            headers: getAuthHeaders()
+        });
+        if (!res.ok) throw new Error("Kovma kayitlari cekilemedi.");
+        return res.json();
+    },
+
+    undoRelease: async () => {
+        const res = await fetch(`${API_BASE}/admin/domenicali/undo-release`, {
+            method: 'POST',
+            headers: getAuthHeaders()
+        });
+        if (!res.ok) throw new Error("Son kovma geri alinamadi.");
+        return res.text();
     }
 };

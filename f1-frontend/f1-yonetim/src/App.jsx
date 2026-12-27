@@ -4,12 +4,13 @@ import Toast from './components/Toast';
 import LoginScreen from './components/LoginScreen';
 import AdminDashboard from './components/AdminDashboard';
 import PrincipalDashboard from './components/PrincipalDashboard';
+import TransferOffice from './components/TransferOffice';
 
 import AddTeamModal from './components/modals/AddTeamModal';
 import AddBudgetModal from './components/modals/AddBudgetModal';
 import FineModal from './components/modals/FineModal';
 import AssignPrincipalModal from './components/modals/AssignPrincipalModal';
-import SetPasswordModal from './components/modals/SetPasswordModal'; // <-- YENİ EKLENDİ
+import SetPasswordModal from './components/modals/SetPasswordModal';
 import FireDriverModal from './components/modals/FireDriverModal';
 import ExpelTeamModal from './components/modals/ExpelTeamModal';
 import AddDriverModal from './components/modals/AddDriverModal';
@@ -23,6 +24,8 @@ export default function App() {
   const [teams, setTeams] = useState([]);
   const [allDrivers, setAllDrivers] = useState([]);
   const [principalTeamData, setPrincipalTeamData] = useState(null);
+  const [transferQueue, setTransferQueue] = useState([]);
+  const [releaseStack, setReleaseStack] = useState([]);
   const [toasts, setToasts] = useState([]);
   const [offerDriverId, setOfferDriverId] = useState('');
 
@@ -79,6 +82,24 @@ export default function App() {
     }
   }, [addToast]);
 
+  const loadTransferQueue = useCallback(async () => {
+    try {
+      const data = await api.getTransferQueue();
+      setTransferQueue(data);
+    } catch (err) {
+      console.error(err);
+    }
+  }, []);
+
+  const loadReleaseStack = useCallback(async () => {
+    try {
+      const data = await api.getReleaseStack();
+      setReleaseStack(data);
+    } catch (err) {
+      console.error(err);
+    }
+  }, []);
+
   useEffect(() => {
     loadTeams();
     loadAllDrivers();
@@ -93,6 +114,9 @@ export default function App() {
         teamId: null,
         info: 'Stefano Domenicali (FIA)'
       });
+      await loadTeams();
+      await loadTransferQueue();
+      await loadReleaseStack();
       addToast('FIA Admin Paneline Giris Yapildi', 'success');
     } catch (err) {
       addToast(err.message, 'error');
@@ -252,6 +276,42 @@ export default function App() {
     }
   };
 
+  // Transfer Ofisi islemleri (sadece admin)
+  const handleProcessTransfer = async () => {
+    try {
+      const msg = await api.processTransfer();
+      const reddedildi = msg.startsWith('REDDEDİLDİ');
+      addToast(msg, reddedildi ? 'error' : 'success');
+      await loadTransferQueue();
+      await loadReleaseStack();
+      await loadTeams();
+      await loadAllDrivers();
+    } catch (err) {
+      addToast(err.message, 'error');
+    }
+  };
+
+  const handleUndoRelease = async () => {
+    try {
+      const msg = await api.undoRelease();
+      const geriAlinamadi = msg.startsWith('GERİ ALINAMADI');
+      addToast(msg, geriAlinamadi ? 'error' : 'success');
+      await loadReleaseStack();
+      await loadTransferQueue();
+      await loadTeams();
+      await loadAllDrivers();
+    } catch (err) {
+      addToast(err.message, 'error');
+    }
+  };
+
+  const handleRefreshTransferOffice = async () => {
+    await loadTransferQueue();
+    await loadReleaseStack();
+    await loadTeams();
+    await loadAllDrivers();
+  };
+
   return (
       <div className="min-h-screen flex flex-col bg-f1dark text-white">
         <Toast toasts={toasts} />
@@ -271,26 +331,35 @@ export default function App() {
           )}
 
           {currentUser?.role === 'ADMIN' && (
-              <AdminDashboard
-                  teams={teams}
-                  onOpenAddTeamModal={() => setModalState((prev) => ({ ...prev, addTeam: true }))}
-                  onOpenAddBudgetModal={() => setModalState((prev) => ({ ...prev, addBudget: true }))}
-                  onOpenFineModal={() => setModalState((prev) => ({ ...prev, fine: true }))}
-                  onOpenAssignPrincipalModal={(team) => {
-                    setModalTargetTeam(team);
-                    setModalState((prev) => ({ ...prev, assignPrincipal: true }));
-                  }}
-                  onOpenSetPasswordModal={(team) => { // <-- YENİ EKLENDİ
-                    setModalTargetTeam(team);
-                    setModalState((prev) => ({ ...prev, setPassword: true }));
-                  }}
-                  onOpenExpelModal={(team) => {
-                    setModalTargetTeam(team);
-                    setModalState((prev) => ({ ...prev, expelTeam: true }));
-                  }}
-                  onOpenAddDriverModal={() => setModalState((prev) => ({ ...prev, addDriver: true }))}
-                  onOpenDeleteDriverModal={() => setModalState((prev) => ({ ...prev, deleteDriver: true }))}
-              />
+              <>
+                <AdminDashboard
+                    teams={teams}
+                    onOpenAddTeamModal={() => setModalState((prev) => ({ ...prev, addTeam: true }))}
+                    onOpenAddBudgetModal={() => setModalState((prev) => ({ ...prev, addBudget: true }))}
+                    onOpenFineModal={() => setModalState((prev) => ({ ...prev, fine: true }))}
+                    onOpenAssignPrincipalModal={(team) => {
+                      setModalTargetTeam(team);
+                      setModalState((prev) => ({ ...prev, assignPrincipal: true }));
+                    }}
+                    onOpenSetPasswordModal={(team) => { // <-- YENİ EKLENDİ
+                      setModalTargetTeam(team);
+                      setModalState((prev) => ({ ...prev, setPassword: true }));
+                    }}
+                    onOpenExpelModal={(team) => {
+                      setModalTargetTeam(team);
+                      setModalState((prev) => ({ ...prev, expelTeam: true }));
+                    }}
+                    onOpenAddDriverModal={() => setModalState((prev) => ({ ...prev, addDriver: true }))}
+                    onOpenDeleteDriverModal={() => setModalState((prev) => ({ ...prev, deleteDriver: true }))}
+                />
+                <TransferOffice
+                    transferQueue={transferQueue}
+                    releaseStack={releaseStack}
+                    onProcessTransfer={handleProcessTransfer}
+                    onUndoRelease={handleUndoRelease}
+                    onRefresh={handleRefreshTransferOffice}
+                />
+              </>
           )}
 
           {currentUser?.role === 'PRINCIPAL' && (
