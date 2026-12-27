@@ -2,20 +2,20 @@ package com.example.f1_yonetim.datastructure;
 
 import com.example.f1_yonetim.model.Driver;
 
-// Pilotlari tutan tek yonlu bagli liste
+// Pilotlari tutan liste
 public class DriverList {
 
-    private DriverNode head; // ilk dugum
-    private DriverNode tail; // son dugum
-    private int size;        // eleman sayisi
+    private DriverNode head; // ilk düğüm
+    private DriverNode tail; // son düğüm
+    private int size;        // pilot sayısı
 
-    // Sona ekler; ayni kodlu pilot varsa eklemez
+    // Sona ekler, aynı kodlu pilot varsa eklemez
     public boolean addDriver(Driver driver) {
         if (driver == null || driver.getId() == null) {
             throw new IllegalArgumentException("Pilot ve pilot kodu bos olamaz!");
         }
         if (findDriver(driver.getId()) != null) {
-            return false; // ayni kod zaten listede var
+            return false;
         }
         append(driver);
         return true;
@@ -28,13 +28,13 @@ public class DriverList {
             head = yeni;
             tail = yeni;
         } else {
-            tail.next = yeni;     // eski son dugum yeniye baglanir
-            tail = yeni;          // tail artik yeni dugum
+            tail.next = yeni;     // eski son düğüm yeniye baglanır
+            tail = yeni;          // tail artık yeni düğüm olur
         }
         size++;
     }
 
-    // Koda gore siler (buyuk/kucuk harf fark etmez), silineni dondurur
+    // Koda göre siler, silineni dondurur
     public Driver removeDriver(String id) {
         if (id == null) {
             return null;
@@ -43,12 +43,12 @@ public class DriverList {
         DriverNode simdiki = head;
         while (simdiki != null) {
             if (simdiki.driver.getId().equalsIgnoreCase(id)) {
-                if (onceki == null) {          // bastaki eleman
+                if (onceki == null) {          // baştaki eleman
                     head = simdiki.next;
                 } else {                       // ortadaki veya sondaki eleman
                     onceki.next = simdiki.next;
                 }
-                if (simdiki == tail) {         // sondaysa tail de geri cekilir
+                if (simdiki == tail) {         // sondaysa tail geri çekilir
                     tail = onceki;
                 }
                 simdiki.next = null;
@@ -58,10 +58,10 @@ public class DriverList {
             onceki = simdiki;
             simdiki = simdiki.next;
         }
-        return null; // bulunamadi
+        return null;
     }
 
-    // Koda gore arar, bulamazsa null
+    // Koda gore arar, bulamazsa null döndürür
     public Driver findDriver(String id) {
         if (id == null) {
             return null;
@@ -80,12 +80,12 @@ public class DriverList {
         return size;
     }
 
-    // Ilk dugumu dondurur (sadece ayni paket, siralama icin)
+    // İlk düğümü dondurur
     DriverNode getHead() {
         return head;
     }
 
-    // Verilen pilotlardan yeni bir liste kurar (tekrar kontrolu yapmaz)
+    // Verilen pilotlardan yeni bir liste kurar
     public static DriverList of(Iterable<Driver> drivers) {
         DriverList liste = new DriverList();
         for (Driver d : drivers) {
@@ -94,7 +94,7 @@ public class DriverList {
         return liste;
     }
 
-    // Listedeki pilotlari sirayla diziye aktarir
+    // Listedeki pilotlari sırayla diziye aktarır
     public Driver[] toArray() {
         Driver[] dizi = new Driver[size];
         DriverNode simdiki = head;
@@ -106,7 +106,7 @@ public class DriverList {
         return dizi;
     }
 
-    // Listeyi sira numarasiyla yazdirir
+    // Listeyi sıra numarasıyla yazdırır
     public void printList() {
         if (head == null) {
             System.out.println("Liste bos!");

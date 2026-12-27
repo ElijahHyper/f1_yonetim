@@ -1,16 +1,15 @@
 package com.example.f1_yonetim.datastructure;
 
-// Pilotlari raceRating'e gore buyukten kucuge siralayan Merge Sort
+// Pilotlari raceRating'e göre büyükten küçüğe sıralayan Merge Sort
 public class DriverSorter {
 
-    // Kaynagi bozmadan, sirali YENI liste dondurur
+    // Kaynağı bozmadan sıralı liste oluşturur
     public static DriverList sortByRating(DriverList source) {
         DriverList sonuc = new DriverList();
         if (source == null || source.getHead() == null) {
-            return sonuc; // bos liste
+            return sonuc;
         }
 
-        // Kaynaktaki dugumleri degistirmemek icin ayni pilotlarla yeni dugumler kopyala
         DriverNode kopyaHead = null;
         DriverNode kopyaTail = null;
         DriverNode simdiki = source.getHead();
@@ -26,7 +25,7 @@ public class DriverSorter {
             simdiki = simdiki.next;
         }
 
-        // Kopyayi sirala, sonra append ile yeni listeye aktar
+        // Kopyayı sıralar sonra append ile yeni listeye aktarır
         DriverNode sirali = mergeSort(kopyaHead);
         while (sirali != null) {
             sonuc.append(sirali.driver);
@@ -35,7 +34,7 @@ public class DriverSorter {
         return sonuc;
     }
 
-    // Bol, sirala, birlestir
+    // Böler, sıralar ve birleştirir
     private static DriverNode mergeSort(DriverNode head) {
         if (head == null || head.next == null) {
             return head; // 0 veya 1 eleman zaten sirali
@@ -50,7 +49,7 @@ public class DriverSorter {
         return merge(sol, sag);
     }
 
-    // Slow/fast isaretci ile orta dugumu bulur (cift listede ilk orta)
+    // Slow/fast ile orta düğümü bulur
     private static DriverNode findMiddle(DriverNode head) {
         DriverNode slow = head;
         DriverNode fast = head.next;
@@ -61,13 +60,13 @@ public class DriverSorter {
         return slow;
     }
 
-    // Iki sirali listeyi donguyle birlestirir (buyukten kucuge)
+    // İki sıralı listeyi döngüyle birlestirir
     private static DriverNode merge(DriverNode left, DriverNode right) {
-        DriverNode dummy = new DriverNode(null); // gecici bas dugumu
+        DriverNode dummy = new DriverNode(null);
         DriverNode tail = dummy;
 
         while (left != null && right != null) {
-            // esitlikte soldan aliriz -> eski sira korunur (stable)
+            // eşitlikte soldan alınır
             if (left.driver.getRaceRating() >= right.driver.getRaceRating()) {
                 tail.next = left;
                 left = left.next;
@@ -78,7 +77,7 @@ public class DriverSorter {
             tail = tail.next;
         }
 
-        // Artakalan parca oldugu gibi sona eklenir
+        // Sona kalan parça olduğu gibi sona eklenir
         tail.next = (left != null) ? left : right;
         return dummy.next;
     }

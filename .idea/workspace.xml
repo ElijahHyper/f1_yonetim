@@ -4,7 +4,18 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="515f52af-2ff1-4424-a08f-e634cf217313" name="Changes" comment="" />
+    <list default="true" id="515f52af-2ff1-4424-a08f-e634cf217313" name="Changes" comment="Frontend, backend ve Docker veritabanı eklendi">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/DriverList.java" beforeDir="false" afterPath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/DriverList.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/DriverNode.java" beforeDir="false" afterPath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/DriverNode.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/DriverSorter.java" beforeDir="false" afterPath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/DriverSorter.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/F1Simulation.java" beforeDir="false" afterPath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/F1Simulation.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/F1System.java" beforeDir="false" afterPath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/F1System.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/ReleaseRecord.java" beforeDir="false" afterPath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/ReleaseRecord.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/ReleaseStack.java" beforeDir="false" afterPath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/ReleaseStack.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/TransferQueue.java" beforeDir="false" afterPath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/TransferQueue.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/TransferRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/f1-backend/src/main/java/com/example/f1_yonetim/datastructure/TransferRequest.java" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -23,6 +34,18 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;ElijahHyper&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/ElijahHyper/f1_yonetim.git&quot;,
+    &quot;accountId&quot;: &quot;2a35377e-9005-4f2d-ad8f-1a89670c2db8&quot;
+  }
+}</component>
   <component name="HttpClientOnboardingState">{
   &quot;isOnboardingCommentShown&quot;: true
 }</component>
@@ -48,8 +71,19 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "Application.F1Simulation.executor": "Run",
     "DefaultHtmlFileTemplate": "HTML File",
     "HTTP Request.All in test-api.executor": "Run",
+    "HTTP Request.test | 1) Admin girisi (token'i adminToken degiskenine kaydeder).executor": "Run",
+    "HTTP Request.test | 10) Son kovmayi geri al.executor": "Run",
+    "HTTP Request.test | 2) Takima (id=1) patron sifresi ata.executor": "Run",
+    "HTTP Request.test | 3) Takim patronu girisi (token'i principalToken degiskenine kaydeder).executor": "Run",
+    "HTTP Request.test | 4) Pilot kovma (takim 1'deki RUS pilotu).executor": "Run",
+    "HTTP Request.test | 5) Teklif verme (takim 1, serbest pilot TSU icin).executor": "Run",
+    "HTTP Request.test | 6) Transfer kuyrugunu gor.executor": "Run",
+    "HTTP Request.test | 7) Siradaki teklifi isle.executor": "Run",
+    "HTTP Request.test | 8) Takim 1'den TSU'yu kov.executor": "Run",
+    "HTTP Request.test | 9) Kovma yiginini gor.executor": "Run",
     "HTTP Request.test-api | #10.executor": "Run",
     "HTTP Request.test-api | #11.executor": "Run",
     "HTTP Request.test-api | #12.executor": "Run",
@@ -123,16 +157,17 @@
     "RequestMappingsPanelWidth1": "75",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "Spring Boot.F1YonetimApplication.executor": "Run",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "master",
+    "git-widget-placeholder": "feature/veri-yapilari",
     "kotlin-language-version-configured": "true",
     "nodejs_package_manager_path": "npm",
     "project.structure.last.edited": "Project",
     "project.structure.proportion": "0.15",
     "project.structure.side.proportion": "0.2",
-    "settings.editor.selected.configurable": "Errors",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
     "vue.rearranger.settings.migration": "true"
   },
   "keyToStringList": {
@@ -152,31 +187,40 @@
         <entry key="HttpClient.HttpRequestRunConfigurationType">
           <value>
             <map>
-              <entry key="All in test-api" value="STOPPED" />
-              <entry key="test-api | #12" value="STOPPED" />
-              <entry key="test-api | #34" value="STOPPED" />
-              <entry key="test-api | #59" value="STOPPED" />
-              <entry key="test-api | #70" value="STOPPED" />
+              <entry key="test | 10) Son kovmayi geri al" value="STOPPED" />
+              <entry key="test | 3) Takim patronu girisi (token'i principalToken degiskenine kaydeder)" value="STOPPED" />
+              <entry key="test | 8) Takim 1'den TSU'yu kov" value="STOPPED" />
+              <entry key="test | 9) Kovma yiginini gor" value="STOPPED" />
             </map>
           </value>
         </entry>
       </map>
     </option>
   </component>
-  <component name="RunManager" selected="Spring Boot.F1YonetimApplication">
-    <configuration name="All in test-api" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" path="$PROJECT_DIR$/test-api.http">
+  <component name="RunManager" selected="Application.F1Simulation">
+    <configuration name="F1Simulation" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.example.f1_yonetim.datastructure.F1Simulation" />
+      <module name="f1_yonetim" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.example.f1_yonetim.datastructure.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="test | 10) Son kovmayi geri al" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/f1-backend/test.http" executionIdentifier="10) Son kovmayi geri al" index="10" runType="Run single request">
       <method v="2" />
     </configuration>
-    <configuration name="test-api | #12" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/test-api.http" executionIdentifier="#12" index="12" runType="Run single request">
+    <configuration name="test | 3) Takim patronu girisi (token'i principalToken degiskenine kaydeder)" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/f1-backend/test.http" executionIdentifier="3) Takim patronu girisi (token'i principalToken degiskenine kaydeder)" index="3" runType="Run single request">
       <method v="2" />
     </configuration>
-    <configuration name="test-api | #34" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/test-api.http" executionIdentifier="#34" index="34" runType="Run single request">
+    <configuration name="test | 8) Takim 1'den TSU'yu kov" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/f1-backend/test.http" executionIdentifier="8) Takim 1'den TSU'yu kov" index="8" runType="Run single request">
       <method v="2" />
     </configuration>
-    <configuration name="test-api | #59" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/test-api.http" executionIdentifier="#59" index="59" runType="Run single request">
-      <method v="2" />
-    </configuration>
-    <configuration name="test-api | #70" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/test-api.http" executionIdentifier="#70" index="70" runType="Run single request">
+    <configuration name="test | 9) Kovma yiginini gor" type="HttpClient.HttpRequestRunConfigurationType" factoryName="HTTP Request" temporary="true" nameIsGenerated="true" path="$PROJECT_DIR$/f1-backend/test.http" executionIdentifier="9) Kovma yiginini gor" index="9" runType="Run single request">
       <method v="2" />
     </configuration>
     <configuration default="true" type="JetRunConfigurationType">
@@ -206,11 +250,11 @@
     </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="HTTP Request.All in test-api" />
-        <item itemvalue="HTTP Request.test-api | #70" />
-        <item itemvalue="HTTP Request.test-api | #59" />
-        <item itemvalue="HTTP Request.test-api | #34" />
-        <item itemvalue="HTTP Request.test-api | #12" />
+        <item itemvalue="Application.F1Simulation" />
+        <item itemvalue="HTTP Request.test | 10) Son kovmayi geri al" />
+        <item itemvalue="HTTP Request.test | 9) Kovma yiginini gor" />
+        <item itemvalue="HTTP Request.test | 8) Takim 1'den TSU'yu kov" />
+        <item itemvalue="HTTP Request.test | 3) Takim patronu girisi (token'i principalToken degiskenine kaydeder)" />
       </list>
     </recent_temporary>
   </component>
@@ -239,11 +283,29 @@
       <workItem from="1784872952302" duration="6878000" />
       <workItem from="1785160071449" duration="371000" />
       <workItem from="1785410196010" duration="3591000" />
-      <workItem from="1786948985051" duration="1059000" />
+      <workItem from="1786948985051" duration="2418000" />
+      <workItem from="1787120348902" duration="2273000" />
+      <workItem from="1791791153424" duration="1131000" />
+      <workItem from="1798303283751" duration="1645000" />
+      <workItem from="1798304993570" duration="12508000" />
+      <workItem from="1798373289071" duration="15274000" />
     </task>
+    <task id="LOCAL-00001" summary="Frontend, backend ve Docker veritabanı eklendi">
+      <option name="closed" value="true" />
+      <created>1786950957911</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1786950957911</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Frontend, backend ve Docker veritabanı eklendi" />
+    <option name="LAST_COMMIT_MESSAGE" value="Frontend, backend ve Docker veritabanı eklendi" />
   </component>
 </project>

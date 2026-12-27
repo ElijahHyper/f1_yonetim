@@ -1,9 +1,8 @@
 package com.example.f1_yonetim.datastructure;
 
-// Bagli liste tabanli yigin (LIFO: son giren ilk cikar)
+// Bağlı liste tabanlı stack
 public class ReleaseStack {
 
-    // Yigin dugumu (disaridan gorunmez)
     private static class Node {
         ReleaseRecord record;
         Node next;
@@ -14,7 +13,7 @@ public class ReleaseStack {
         }
     }
 
-    private Node top; // en ustteki dugum (ekleme ve cikarma buradan)
+    private Node top; // en üstteki düğüm
     private int size;
 
     // Tepeye ekler
@@ -23,23 +22,23 @@ public class ReleaseStack {
             throw new IllegalArgumentException("Kayit bos olamaz!");
         }
         Node yeni = new Node(record);
-        yeni.next = top; // yeni dugum eski tepeye baglanir
-        top = yeni;      // top artik yeni dugum
+        yeni.next = top; // yeni düğüm eski tepeye bağlanır
+        top = yeni;      // top artık yeni düğüm
         size++;
     }
 
-    // Tepedekini cikarir, bos ise null
+    // Tepedekini çıkarır
     public ReleaseRecord pop() {
         if (top == null) {
             return null;
         }
         ReleaseRecord kayit = top.record;
-        top = top.next;  // top bir asagi iner
+        top = top.next;  // top bir aşağı iner
         size--;
         return kayit;
     }
 
-    // Cikarmadan tepedekine bakar, bos ise null
+    // Çıkarmadan tepedekine bakar, bos ise null
     public ReleaseRecord peek() {
         if (top == null) {
             return null;
@@ -47,7 +46,7 @@ public class ReleaseStack {
         return top.record;
     }
 
-    // Yigindaki kayitlari tepeden asagi diziye aktarir
+    // Yığındaki kayıtları tepeden aşağı diziye aktarır
     public ReleaseRecord[] toArray() {
         ReleaseRecord[] dizi = new ReleaseRecord[size];
         Node simdiki = top;
@@ -63,7 +62,7 @@ public class ReleaseStack {
         return size;
     }
 
-    // Tepeden asagi yazdirir (ilk yazilan en son eklenen)
+    // Tepeden aşağı yazdırır
     public void printStack() {
         if (top == null) {
             System.out.println("Yigin bos!");

@@ -3,13 +3,13 @@ package com.example.f1_yonetim.datastructure;
 import com.example.f1_yonetim.model.Driver;
 import com.example.f1_yonetim.model.Team;
 
-// Dort veri yapisini birlikte kullanan F1 yonetim cekirdegi
+// Dört veri yapısını birlikte kullanma
 public class F1System {
 
-    private final Team[] teams;                // sistemdeki takimlar
-    private final DriverList drivers;          // tum pilotlar (bagli liste)
-    private final TransferQueue transferQueue; // bekleyen transfer istekleri (kuyruk)
-    private final ReleaseStack releaseStack;   // ayrilma kayitlari (yigin)
+    private final Team[] teams;                // sistemdeki takımlar
+    private final DriverList drivers;          // tüm pilotlar
+    private final TransferQueue transferQueue; // bekleyen transfer istekleri
+    private final ReleaseStack releaseStack;   // ayrılma kayıtlari
 
     public F1System(Team... teams) {
         this.teams = teams;
@@ -30,7 +30,7 @@ public class F1System {
         releaseStack.push(record);
     }
 
-    // Pilotu takimindan ayirir ve kaydi yigina koyar
+    // Pilotu takımdan ayırma ve yığına koyma
     public String releaseDriver(String driverId, long releaseTime) {
         Driver driver = drivers.findDriver(driverId);
         if (driver == null) {
@@ -41,13 +41,13 @@ public class F1System {
         }
 
         Team eskiTakim = driver.getTeam();
-        eskiTakim.getDrivers().remove(driver); // takimin listesinden cikar
-        driver.setTeam(null);                  // pilotun uzerindeki takimi sil
+        eskiTakim.getDrivers().remove(driver); // takımın listesinden çıkarma
+        driver.setTeam(null);                  // pilotun üzerindeki takımı silme
         releaseStack.push(new ReleaseRecord(driver.getId(), eskiTakim.getName(), releaseTime));
         return driver.getName() + " " + eskiTakim.getName() + " takimindan ayrildi.";
     }
 
-    // Kuyruktan bir istegi alir, kurallara gore uygular veya reddeder
+    // Kuyruktan bir isteği alır ve kuralları uygular veya reddeder
     public String processTransferRequest() {
         TransferRequest request = transferQueue.dequeue();
         if (request == null) {
@@ -72,11 +72,11 @@ public class F1System {
             return "REDDEDILDI: " + yeniTakim.getName() + " takiminda bos koltuk yok!";
         }
 
-        // eski takimi varsa onun listesinden cikar
+        // eski takımı varsa onun listesinden çıkarır
         if (driver.getTeam() != null) {
             driver.getTeam().getDrivers().remove(driver);
         }
-        // yeni takima bagla (iki yon birlikte)
+        // yeni takıma bağlar
         driver.setTeam(yeniTakim);
         yeniTakim.getDrivers().add(driver);
         driver.setContractYears(1);
@@ -84,7 +84,7 @@ public class F1System {
         return "KABUL: " + driver.getName() + " -> " + yeniTakim.getName() + " (1 yillik sozlesme)";
     }
 
-    // Son ayrilmaya bakip uygunsa geri alir, degilse kayit yiginda kalir
+    // Son ayrılmaya bakıp uygunsa geri alir, değilse kayıt stack'de kalır
     public String undoLastRelease() {
         ReleaseRecord record = releaseStack.peek(); // once sadece bak
         if (record == null) {
@@ -109,14 +109,14 @@ public class F1System {
             return "Geri alinamadi: " + eskiTakim.getName() + " takiminda bos koltuk yok, kayit yiginda kaldi.";
         }
 
-        // uygunsa simdi cikar ve geri al
+        // uygunsa çıkarır ve geri alır
         releaseStack.pop();
         driver.setTeam(eskiTakim);
         eskiTakim.getDrivers().add(driver);
         return "GERI ALINDI: " + driver.getName() + " " + eskiTakim.getName() + " takimina dondu.";
     }
 
-    // Isme gore takim arar (buyuk/kucuk harf fark etmez)
+    // İsme gore takım arar
     private Team findTeam(String teamName) {
         if (teamName == null) {
             return null;
