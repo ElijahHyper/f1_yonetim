@@ -85,6 +85,27 @@ public class DriverList {
         return head;
     }
 
+    // Verilen pilotlardan yeni bir liste kurar (tekrar kontrolu yapmaz)
+    public static DriverList of(Iterable<Driver> drivers) {
+        DriverList liste = new DriverList();
+        for (Driver d : drivers) {
+            liste.append(d);
+        }
+        return liste;
+    }
+
+    // Listedeki pilotlari sirayla diziye aktarir
+    public Driver[] toArray() {
+        Driver[] dizi = new Driver[size];
+        DriverNode simdiki = head;
+        int i = 0;
+        while (simdiki != null) {
+            dizi[i++] = simdiki.driver;
+            simdiki = simdiki.next;
+        }
+        return dizi;
+    }
+
     // Listeyi sira numarasiyla yazdirir
     public void printList() {
         if (head == null) {
