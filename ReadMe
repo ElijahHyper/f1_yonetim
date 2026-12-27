@@ -1,0 +1,59 @@
+# F1 Yönetim Sistemi
+
+GitHub: https://github.com/ElijahHyper/f1_yonetim
+
+## Genel Bakış
+
+`datastructure` Paketteki sınıflar ve görevleri aşağıdaki tabloda özetlenmiştir:
+
+| Sınıf | Görev |
+| --- | --- |
+| `DriverNode` | `DriverList` içindeki tek yönlü bağlı liste düğümü; pilotu (`driver`) ve sonraki düğüm bağlantısını (`next`) tutar. |
+| `DriverList` | Pilotları tutan tek yönlü bağlı liste; `head`, `tail` ve `size` alanlarıyla yönetilir. Sona ekleme, koda göre arama ve silme işlemlerini yapar. |
+| `TransferRequest` | Transfer kuyruğundaki bir teklif isteğini temsil eder: pilot kodu, teklif veren takım, istek zamanı ve isteğe bağlı `OfferRequest` detayı. |
+| `TransferQueue` | Bağlı liste tabanlı FIFO queue; transfer isteklerini geliş sırasıyla tutar. |
+| `ReleaseRecord` | Takımdan ayrılan bir pilotun kaydını tutar: pilot kodu, takım adı ve ayrılma zamanı; geri alma için ek sözleşme bilgileri de taşınabilir. |
+| `ReleaseStack` | Bağlı liste tabanlı LIFO stack; ayrılma kayıtlarını en son giren en üstte olacak şekilde tutar. |
+| `DriverSorter` | Pilotları `raceRating` değerine göre büyükten küçüğe sıralayan Merge Sort uygulaması. |
+| `F1System` | Dört veri yapısını birlikte kullanan birleşik sistem; pilot listesini, transfer kuyruğunu ve ayrılma yığınını yönetir. |
+| `F1Simulation` | Veri yapılarını Spring olmadan denemek için giriş noktası (`main`); liste, kuyruk, yığın ve birleşik sistem senaryolarını sırayla çalıştırır. |
+
+## Veri Yapıları
+
+### DriverList — Bağlı Liste (Linked List)
+
+Pilotları tutmak için tek yönlü bağlı liste kullanılır. Her pilot, `driver` ve `next` alanlarına sahip bir `DriverNode` içinde saklanır; liste `head` (ilk düğüm), `tail` (son düğüm) ve `size` ile yönetilir. `addDriver` aynı kodlu pilotun var olup olmadığını önce `findDriver` ile kontrol eder ve yoksa pilotu sona ekler; tekrar kontrolü yapmadan ekleme yapan `append` O(1) çalışır. `findDriver` ve `removeDriver` pilot kodunu büyük/küçük harf fark etmeden arar ve liste boyunca düğümleri tek tek gezdiği için O(n) çalışır. Silme sırasında baştaki düğüm silinirse `head`, sondaki düğüm silinirse `tail` güncellenir; asıl silme yalnızca bir `next` okunun değiştirilmesidir. Sınıf ayrıca `of`, `toArray`, `size` ve `printList` yardımcılarını sunar.
+
+### TransferQueue — Kuyruk (Queue)
+
+Transfer pazarına gelen teklifler FIFO (First In First Out) mantığıyla tutulur. Kuyruk kendi içindeki `Node` sınıfıyla bağlı liste olarak kurulur; `front` ilk gelen isteği, `rear` son gelen isteği gösterir. `enqueue` isteği `rear` ucundan sona ekler, `dequeue` isteği `front` ucundan çıkarır, `peek` ise çıkarmadan baştaki isteğe bakar. Her üç işlem de ilgili işaretçiler üzerinden yürüdüğü için O(1) çalışır. Kuyruk boşken `dequeue` ve `peek` `null` döndürür; `enqueue` ise `null` istek için `IllegalArgumentException` fırlatır. `TransferRequest.toString` isteği `[saat] VET -> Ferrari` biçiminde yazar; `toArray` ve `printQueue` sıradaki istekleri incelemek için kullanılır.
+
+### ReleaseStack — Yığın (Stack)
+
+Takımdan ayrılan pilotların kayıtları LIFO (Last In First Out) mantığıyla tutulur. Yığın, kendi içindeki `Node` sınıfıyla bağlı liste olarak kurulur ve yalnızca `top` işaretçisiyle yönetilir. `push` yeni kaydı tepeye ekler, `pop` en üstteki kaydı çıkarır, `peek` ise çıkarmadan tepedeki kayda bakar; bu işlemlerin hepsi O(1) çalışır. Yığın boşken `pop` ve `peek` `null` döndürür; `push` `null` kayıt için `IllegalArgumentException` fırlatır. `ReleaseRecord.toString` kaydı `[saat] STR ayrildi: Aston Martin` biçiminde yazar. `printStack` kayıtları tepeden aşağı listeler ve tepeyi `<- TEPE` ile işaretler; `F1System.undoLastRelease` geri alma işleminden önce `peek` ile tepeye bakar.
+
+### DriverSorter — Merge Sort
+
+Pilotları `raceRating` değerine göre büyükten küçüğe sıralamak için Merge Sort kullanılır. `sortByRating` kaynak listeyi bozmamak için her pilot adına yeni bir `DriverNode` oluşturur, bu kopyayı sıralar ve sonucu `append` ile yeni bir `DriverList`e aktarır; kopya düğümler için O(n) ek bellek kullanılır. `mergeSort` önce `findMiddle` ile slow/fast işaretçi yöntemini kullanarak ortayı bulup listeyi ikiye böler, yarıları özyinelemeli olarak sıraya sokar ve `merge` ile birleştirir. Sıralama her durumda O(n log n) çalışır. `merge` karşılaştırmasında eşitlikte soldaki düğümü seçtiği için algoritma kararlıdır (stable); eşit ratingli pilotların önceki sırası korunur.
+
+## Çalıştırma
+
+`F1Simulation` sınıfı, dört senaryoyu (`runListScenario`, `runQueueScenario`, `runStackScenario`, `runSystemScenario`) sırayla çalıştırır. Spring Boot uygulamasını veya veritabanını başlatmaya gerek yoktur; yalnızca Java 21 yeterlidir.
+
+`f1-backend` klasöründe Maven wrapper ile derleyip çalıştırın:
+
+```bash
+cd f1-backend
+./mvnw compile
+java -cp target/classes com.example.f1_yonetim.datastructure.F1Simulation
+```
+
+Windows PowerShell için:
+
+```powershell
+cd f1-backend
+.\mvnw.cmd compile
+java -cp target/classes com.example.f1_yonetim.datastructure.F1Simulation
+```
+
+Alternatif olarak IntelliJ IDEA'da `F1Simulation.java` dosyasını açıp `main` metodunu çalıştırabilirsiniz.
