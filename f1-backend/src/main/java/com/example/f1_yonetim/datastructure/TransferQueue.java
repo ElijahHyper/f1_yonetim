@@ -48,6 +48,26 @@ public class TransferQueue {
         return istek;
     }
 
+    // Cikarmadan bastaki istege bakar, bos ise null
+    public TransferRequest peek() {
+        if (front == null) {
+            return null;
+        }
+        return front.request;
+    }
+
+    // Kuyruktaki istekleri sirayla diziye aktarir
+    public TransferRequest[] toArray() {
+        TransferRequest[] dizi = new TransferRequest[size];
+        Node simdiki = front;
+        int i = 0;
+        while (simdiki != null) {
+            dizi[i++] = simdiki.request;
+            simdiki = simdiki.next;
+        }
+        return dizi;
+    }
+
     public int size() {
         return size;
     }
