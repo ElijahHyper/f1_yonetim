@@ -1,9 +1,11 @@
 package com.example.f1_yonetim.controller;
 
+import com.example.f1_yonetim.datastructure.TransferRequest;
 import com.example.f1_yonetim.model.Driver;
 import com.example.f1_yonetim.model.Team;
 import com.example.f1_yonetim.repository.DriverRepository;
 import com.example.f1_yonetim.service.AdminService;
+import com.example.f1_yonetim.service.TransferOfficeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,10 +15,14 @@ public class AdminController {
 
     private final AdminService adminService;
     private final DriverRepository driverRepository;
+    private final TransferOfficeService transferOfficeService;
 
-    public AdminController(AdminService adminService, DriverRepository driverRepository) {
+    public AdminController(AdminService adminService,
+                           DriverRepository driverRepository,
+                           TransferOfficeService transferOfficeService) {
         this.adminService = adminService;
         this.driverRepository = driverRepository;
+        this.transferOfficeService = transferOfficeService;
     }
 
     @GetMapping
@@ -31,7 +37,21 @@ public class AdminController {
                 "- POST /admin/domenicali/reset-season-budgets?newSeasonBudgetCap=...\n" +
                 "- DELETE /admin/domenicali/expel-team/{teamId}\n" +
                 "- POST /admin/domenicali/add-driver\n" +
-                "- DELETE /admin/domenicali/delete-driver/{driverId}";
+                "- DELETE /admin/domenicali/delete-driver/{driverId}\n" +
+                "- GET /admin/domenicali/transfer-queue\n" +
+                "- POST /admin/domenicali/process-transfer";
+    }
+
+    // 📋 Bekleyen transfer tekliflerini sirayla listeler
+    @GetMapping("/transfer-queue")
+    public TransferRequest[] getTransferQueue() {
+        return transferOfficeService.getPendingOffers();
+    }
+
+    // ▶️ Siradaki transfer teklifini isler
+    @PostMapping("/process-transfer")
+    public String processTransfer() {
+        return transferOfficeService.processNextOffer();
     }
 
     // 🔒 YENİ PATRON ATAMA (Ad + Şifre ile)

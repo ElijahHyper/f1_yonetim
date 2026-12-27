@@ -1,6 +1,5 @@
 package com.example.f1_yonetim.service;
 
-import com.example.f1_yonetim.dto.OfferRequest;
 import com.example.f1_yonetim.model.CarPart;
 import com.example.f1_yonetim.model.Driver;
 import com.example.f1_yonetim.model.PartType;
@@ -18,16 +17,13 @@ public class TeamPrincipalService {
     private final TeamRepository teamRepository;
     private final DriverRepository driverRepository;
     private final CarPartService carPartService;
-    private final ContractService contractService;
 
     public TeamPrincipalService(TeamRepository teamRepository,
                                 DriverRepository driverRepository,
-                                CarPartService carPartService,
-                                ContractService contractService) {
+                                CarPartService carPartService) {
         this.teamRepository = teamRepository;
         this.driverRepository = driverRepository;
         this.carPartService = carPartService;
-        this.contractService = contractService;
     }
 
     public Team getPrincipalDashboard(Long teamId) {
@@ -72,10 +68,5 @@ public class TeamPrincipalService {
 
     public CarPart upgradePart(Long teamId, PartType partType) {
         return carPartService.upgradePart(teamId, partType);
-    }
-
-    public String makeOffer(Long teamId, OfferRequest offer) {
-        offer.setTeamId(teamId);
-        return contractService.makeOfferToDriver(offer);
     }
 }
